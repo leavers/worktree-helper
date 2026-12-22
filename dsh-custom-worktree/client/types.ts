@@ -20,6 +20,7 @@ export interface Remote {
 /** Session selectors and document portal shared by the conversation and sidebar slots. */
 export interface SessionProps {
 	sessionId: string;
+	useProjection(key: "permissions"): { currentValue: string } | undefined;
 	useSession<T>(
 		read: (snapshot: { running: boolean; removed: boolean; openState: string; sessionId: string }) => T,
 	): T;
