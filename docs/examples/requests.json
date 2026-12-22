@@ -1,0 +1,24 @@
+{
+  "hello": {"version": 1, "action": "hello", "cwd": "/src/app", "gitCommonDir": "/src/app/.git"},
+  "list": {"version": 1, "action": "list", "cwd": "/src/app", "gitCommonDir": "/src/app/.git"},
+  "create": {
+    "version": 1, "action": "create", "cwd": "/src/app", "gitCommonDir": "/src/app/.git",
+    "branch": "fix/sidebar", "source": "$sourceIdentity", "createRoots": ["/src/app/.agents/worktrees"]
+  },
+  "previewRemove": {
+    "version": 1, "action": "previewRemove", "cwd": "/src/app", "gitCommonDir": "/src/app/.git",
+    "target": "$targetIdentity"
+  },
+  "queue": {
+    "version": 1, "action": "queue", "cwd": "/src/app", "gitCommonDir": "/src/app/.git",
+    "target": "$targetIdentity", "preview": "$previewData", "protectedRoots": [], "drainAllowlist": []
+  },
+  "drain": {
+    "version": 1, "action": "drain", "cwd": "/src/app", "gitCommonDir": "/src/app/.git",
+    "target": "$targetIdentity", "preview": "$previewData", "protectedRoots": [], "drainAllowlist": []
+  },
+  "remove": {
+    "version": 1, "action": "remove", "cwd": "/src/app", "gitCommonDir": "/src/app/.git",
+    "target": "$targetIdentity", "preview": "$previewData", "protectedRoots": [], "drainAllowlist": []
+  }
+}

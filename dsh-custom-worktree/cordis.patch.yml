@@ -1,0 +1,5 @@
+- insert:
+    - id: custom-worktree
+      name: dsh-custom-worktree
+      config:
+        providers: []

@@ -11,7 +11,7 @@ dependencies = []
 worktree-helper = "worktree_helper.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff", "ty"]
+dev = ["code-health", "pytest>=8.3", "ruff", "ty"]
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
@@ -19,7 +19,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 88
-include = ["pyproject.toml", "src/**/*.py", "tests/**/*.py"]
+include = ["pyproject.toml", "src/**/*.py", "scripts/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
 select = ["I", "F", "E"]
@@ -32,3 +32,6 @@ python = ".venv"
 
 [tool.uv]
 package = true
+
+[tool.uv.sources]
+code-health = { git = "https://github.com/leavers/code-health.git", branch = "main" }

@@ -1,0 +1,14 @@
+{
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"module": "NodeNext",
+		"strict": true,
+		"jsx": "react",
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"skipLibCheck": true
+	},
+	"include": ["*.ts", "*.tsx", "client/**/*.ts", "client/**/*.tsx", "host/**/*.ts", "tests/*.ts"]
+}

@@ -1,0 +1,9 @@
+{
+	"name": "dsh-worktree-fixture",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"exports": {
+		".": "./index.js"
+	}
+}

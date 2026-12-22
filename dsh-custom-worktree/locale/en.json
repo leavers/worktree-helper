@@ -1,0 +1,6 @@
+{
+	"meta": {
+		"title": "Project worktrees",
+		"description": "Start a task in a new Git worktree, switch between existing checkouts, and preview deletion. Projects can customize creation and deletion separately."
+	}
+}

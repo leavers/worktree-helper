@@ -1,0 +1,52 @@
+{
+	"name": "dsh-custom-worktree",
+	"private": true,
+	"version": "0.0.0",
+	"description": "Manage Git worktrees for DSH Web sessions, with optional project-specific providers.",
+	"type": "module",
+	"engines": {
+		"node": ">=22.14",
+		"dsh": "0.3.0-rc.4"
+	},
+	"exports": {
+		".": "./dist/index.js",
+		"./client": "./dist/client.js",
+		"./locale/*.json": "./locale/*.json",
+		"./icon": "./icon.svg"
+	},
+	"files": [
+		"dist/client.js",
+		"dist/index.js",
+		"cordis.patch.yml",
+		"icon.svg",
+		"locale/*.json"
+	],
+	"dsh": {
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		},
+		"client": {
+			"platform": "web",
+			"immediately": true,
+			"inject": [
+				"@deepseek-ai/dsh-client-ui-conversation",
+				"@deepseek-ai/dsh-client-ui-workspace"
+			]
+		}
+	},
+	"scripts": {
+		"build": "pnpm check && esbuild index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/index.js && esbuild client.tsx --bundle --format=iife --target=es2022 --outfile=dist/client.js",
+		"check": "tsc --noEmit && biome check .",
+		"test": "node --test tests/*.test.js tests/*.test.ts",
+		"test:web": "node --test tests/web.test.js"
+	},
+	"devDependencies": {
+		"playwright-core": "1.58.2",
+		"@biomejs/biome": "2.3.11",
+		"@types/node": "24.10.1",
+		"@types/react": "19.2.7",
+		"typescript": "5.9.3",
+		"esbuild": "0.27.2"
+	},
+	"packageManager": "pnpm@12.3.4"
+}

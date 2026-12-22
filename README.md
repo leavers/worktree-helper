@@ -1,23 +1,56 @@
 # worktree-helper
 
-This project will provide shared Git worktree commands and a configurable worktree provider for DeepSeek Harness. The initial package exposes CLI help only.
+Create and switch between Git worktrees without disturbing your current checkout. Open a shell or a coding agent in each worktree, then queue it for removal when you're done.
+
+## Installation
+
+In a [uv](https://docs.astral.sh/uv/) project that requires Python 3.15 or later, install from a pinned GitHub commit over SSH. You need Git and SSH access to GitHub. Replace `<commit-sha>` with the full commit ID you want to use.
+
+```sh
+uv add --dev "worktree-helper @ git+ssh://git@github.com/leavers/worktree-helper.git@<commit-sha>"
+uv run worktree-helper --help
+```
+
+## Usage
+
+From a Git checkout with at least one commit, create a worktree for a branch. New branches start at the current `HEAD`. Existing local branches keep their own commits.
+
+```sh
+uv run worktree-helper add --shell fix/sidebar
+```
+
+This opens a subshell in the new worktree. Use `exit` to return to the original checkout. To revisit the worktree, run `uv run worktree-helper switch fix/sidebar`. In a terminal, omit the target to pick a worktree. In scripts, `add --shell` and `switch` print the path.
+
+To start a coding agent, omit `--shell`. Use `--harness` to choose `claude`, `codex`, `pi`, or `agy`. With `--go`, the selected agent suggests a branch name and receives your task in the new worktree.
+
+```sh
+uv run worktree-helper add --harness codex --go "Fix the sidebar layout"
+```
+
+Set `worktrees.dir` in Git to choose where new worktrees go. The helper falls back to `gtr.worktrees.dir`, then `.agents/worktrees`. Relative paths start at the main checkout.
+
+### Cleanup
+
+**Save ignored files and merge or back up commits before queuing a worktree.** A later `add`, `remove`, or `drain` can delete queued worktrees and their local branches, including unmerged commits.
+
+```sh
+uv run worktree-helper remove fix/sidebar
+```
+
+This renames the branch to `dropped/fix/sidebar` and leaves the directory in place. `--yes` skips confirmation. To process the queue now, run `uv run worktree-helper drain` from the main checkout. Cleanup skips worktrees with tracked changes or untracked, non-ignored files.
+
+`remove --force` deletes a worktree immediately from outside it and can discard uncommitted changes. In scripts it also requires `--yes`.
+
+## Integrations and help
+
+The [DSH Web plugin](dsh-custom-worktree/README.md) works with Git on its own. Use the [provider protocol](docs/provider.md) to customize creation or deletion per repository. Existing clients of `worktree-helper rpc` can keep using [JSON protocol v1](docs/protocol-v1.md).
+
+Report problems on [GitHub Issues](https://github.com/leavers/worktree-helper/issues).
 
 ## Development
 
-With [uv](https://docs.astral.sh/uv/) installed, run these commands from the repository root. The first command installs the locked development environment with Python 3.15.
-
-```sh
-uv sync --locked
-uv run --locked worktree-helper --help
-uv run --locked pytest -q
-uv run --locked ruff format --check .
-uv run --locked ruff check .
-uv run --locked ty check
-uv build
-```
-
-Report problems in [GitHub Issues](https://github.com/leavers/worktree-helper/issues).
+Run `uv run --locked code-health check` or `just check::health check` from the repository root to check both the Python package and the Web plugin. Use `just check::health list` to see the available checks.
 
 ## License
 
-[MIT](LICENSE)
+MIT — see [LICENSE](LICENSE).
