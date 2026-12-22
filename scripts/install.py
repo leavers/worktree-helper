@@ -3,17 +3,20 @@
 import argparse
 import fcntl
 import hashlib
+import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 import plugin
 from plugin import LIVE, OLD, PROFILES, STATE
 
 BIN = Path.home() / ".local/bin/worktree-helper"
 ENTRY = Path("bin/worktree-helper")
+Link = tuple[os.stat_result, str]
 
 
 def revision() -> str:
@@ -31,10 +34,22 @@ def cli_target() -> Path | None:
         return None
     target = BIN.resolve()
     env = target.parent.parent
-    if target != env / ENTRY or not (
+    managed = (
         env.parent == STATE / "cli"
-        or (env.name == "cli" and env.parent.parent == STATE / "releases")
-    ):
+        and re.fullmatch("[0-9a-f]{64}", env.name)
+        and (env / "revision").is_file()
+        and re.fullmatch(
+            r"[0-9a-f]{40}( \+ local changes)?", (env / "revision").read_text()
+        )
+    )
+    legacy = (
+        env.name == "cli"
+        and env.parent.parent == STATE / "releases"
+        and re.fullmatch("[0-9a-f]{40}", env.parent.name)
+        and (env / "pyvenv.cfg").is_file()
+        and plugin.inventory(env.parent / "package")
+    )
+    if target != env / ENTRY or not target.is_file() or not (managed or legacy):
         raise ValueError(f"Unmanaged CLI link: {BIN}")
     return target
 
@@ -111,32 +126,70 @@ def install(action: str) -> None:
         if action == "plugin":
             plugin.publish(plugin.prepare(stage, source))
             return
-        old = cli_target()
+        old = identity(BIN) if BIN.is_symlink() else None
+        cli_target()
         target = build_cli(stage, source)
         new = plugin.prepare(stage, source) if action == "all" else None
         activate(target, old, new)
 
 
-def activate(target: Path, old: Path | None, new: Path | None) -> None:
-    """Keep the old executable link until both components have switched."""
+def identity(path: Path) -> Link:
+    """Keep the raw link value as well as its device and inode."""
+    return path.lstat(), os.readlink(path)
+
+
+def matches(path: Path, expected: Link) -> bool:
+    """Match the link itself, including relative links, across an exchange."""
+    return (
+        path.is_symlink()
+        and os.path.samestat(path.lstat(), expected[0])
+        and os.readlink(path) == expected[1]
+    )
+
+
+def activate(target: Path, old: Link | None, new: Path | None) -> None:
+    """Never recursively clean up a destination changed by a concurrent installer."""
     BIN.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=BIN.parent) as links:
-        active = Path(links) / "current"
-        active.symlink_to(target)
-        if old:
-            plugin.exchange(active, BIN)
-        else:
-            BIN.symlink_to(target)
+    if not old:
+        BIN.symlink_to(target)
+        installed = identity(BIN)
         try:
             if new:
                 plugin.publish(new)
         except BaseException:
-            if old:
-                plugin.exchange(active, BIN)
-            elif BIN.is_symlink() and BIN.resolve() == target:
+            if matches(BIN, installed):
                 BIN.unlink()
             raise
+    else:
+        replace_link(target, old, new)
     print("CLI installed:", BIN)
+
+
+def replace_link(target: Path, old: Link, new: Path | None) -> None:
+    """Verify the displaced entry in private storage before committing the switch."""
+    if not matches(BIN, old):
+        raise ValueError(f"CLI entry changed during build: {BIN}")
+    folder = Path(mkdtemp(dir=BIN.parent))
+    saved = folder / "link"
+    saved.symlink_to(target)
+    installed = identity(saved)
+    cleanup = installed
+    try:
+        plugin.exchange(saved, BIN)
+        try:
+            if not matches(saved, old):
+                raise ValueError(f"CLI entry changed during install: {BIN}")
+            if new:
+                plugin.publish(new)
+            cleanup = old
+        except BaseException:
+            if matches(BIN, installed):
+                plugin.exchange(saved, BIN)
+            raise
+    finally:
+        if matches(saved, cleanup):
+            saved.unlink()
+        folder.rmdir()
 
 
 def main() -> None:

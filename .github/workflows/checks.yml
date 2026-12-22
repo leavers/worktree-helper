@@ -37,7 +37,7 @@ jobs:
       - name: Build and test the Web plugin
         working-directory: dsh-custom-worktree
         run: |
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile --ignore-scripts
           pnpm build
           WORKTREE_HELPER="$GITHUB_WORKSPACE/.venv/bin/worktree-helper" pnpm test
           pnpm pack --pack-destination "$RUNNER_TEMP"

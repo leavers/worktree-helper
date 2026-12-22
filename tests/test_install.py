@@ -116,19 +116,7 @@ def test_adopt_verified_legacy_install(sandbox):
 def test_combined_install_reverts_cli_on_plugin_error(sandbox):
     run, plugin, _ = sandbox
     home = plugin.parents[3]
-    uv = home / "uv"
-    uv.write_text("""#!/bin/sh
-set -eu
-case "$1" in
-  build) echo "$BUILD" > "$4/test.whl" ;;
-  venv) mkdir -p "$4/bin" ;;
-  pip) entry="${5%/*}/worktree-helper"
-       printf '#!/bin/sh\\necho %s\\n' "$BUILD" > "$entry"
-       chmod +x "$entry" ;;
-  *) exit 12 ;;
-esac
-""")
-    uv.chmod(0o755)
+    fake_uv(home)
     run("cli")
     exe = home / ".local/bin/worktree-helper"
     original = exe.resolve(strict=True)
@@ -147,5 +135,70 @@ def test_reinstall_keeps_distinct_rollback(sandbox):
     run("plugin")
     run("plugin", "two")
     run("plugin", "two")
+    run("rollback")
+    assert (plugin / "dist/client.js").read_text().strip() == "one"
+
+
+def fake_uv(home):
+    uv = home / "uv"
+    uv.write_text("""#!/bin/sh
+set -eu
+case "$1" in
+  build)
+       if [ "$BUILD" = race ]; then
+           entry="$HOME/.local/bin/worktree-helper"
+           mv "$entry" "$entry.backup"
+           mkdir "$entry"
+           echo mine > "$entry/notes"
+       fi
+       echo "$BUILD" > "$4/test.whl" ;;
+  venv) mkdir -p "$4/bin" ;;
+  pip) entry="${5%/*}/worktree-helper"
+       printf '#!/bin/sh\\necho %s\\n' "$BUILD" > "$entry"
+       chmod +x "$entry" ;;
+  *) exit 12 ;;
+esac
+""")
+    uv.chmod(0o755)
+
+
+def test_change_of_cli_owner_during_build(sandbox):
+    run, plugin, _ = sandbox
+    home = plugin.parents[3]
+    fake_uv(home)
+    run("cli")
+    run("cli", "race", fails=True)
+    assert (home / ".local/bin/worktree-helper/notes").read_text().strip() == "mine"
+
+
+@pytest.mark.parametrize(
+    "directory", ["cli/mine", "releases/personal/cli", "cli/" + "e" * 64]
+)
+def test_unmanaged_cli_link(sandbox, directory):
+    run, plugin, _ = sandbox
+    home = plugin.parents[3]
+    fake_uv(home)
+    entry = home / ".local/bin/worktree-helper"
+    entry.parent.mkdir(parents=True)
+    private = home / ".local/share/worktree-helper" / directory / "bin/worktree-helper"
+    private.parent.mkdir(parents=True)
+    private.write_text("custom")
+    entry.symlink_to(private)
+    run("cli", fails=True)
+    assert entry.resolve() == private
+
+
+def test_failed_uninstall_keeps_both_versions(sandbox):
+    run, plugin, _ = sandbox
+    run("plugin")
+    run("plugin", "two")
+    locked = plugin / "dist"
+    locked.chmod(0o555)
+    try:
+        run("uninstall", fails=True)
+        assert (locked / "client.js").read_text().strip() == "two"
+    finally:
+        if locked.exists():
+            locked.chmod(0o755)
     run("rollback")
     assert (plugin / "dist/client.js").read_text().strip() == "one"

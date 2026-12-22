@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tarfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 NAME = "dsh-custom-worktree"
 DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
@@ -151,10 +151,34 @@ def uninstall() -> None:
     for link in PROFILES.glob(f"*/node_modules/{NAME}"):
         if link.resolve() in (LIVE.resolve(), OLD.resolve()):
             raise ValueError(f"Disconnect the plugin in DSH first: {link}")
+    copies = [LIVE, OLD] if previous else [LIVE]
+    for root in copies:
+        for directory in [root, root / "dist", root / "locale"]:
+            if not directory.stat().st_mode & 0o222 or not os.access(
+                directory, os.W_OK
+            ):
+                raise ValueError(f"Cannot remove read-only plugin: {directory}")
     with TemporaryDirectory(dir=STATE) as tmp:
         saved = Path(tmp) / PATCH
         shutil.copy2(LIVE / PATCH, saved)
         saved.replace(STATE / PATCH)
-    if previous:
-        shutil.rmtree(OLD)
-    shutil.rmtree(LIVE)
+    withdraw(copies)
+
+
+def withdraw(copies: list[Path]) -> None:
+    """Detach both releases before deletion, undoing any incomplete rename."""
+    trash = Path(mkdtemp(dir=LIVE.parent))
+    moved = []
+    try:
+        for root in copies:
+            root.rename(trash / root.name)
+            moved.append(root)
+    except OSError:
+        for root in reversed(moved):
+            (trash / root.name).rename(root)
+        trash.rmdir()
+        raise
+    try:
+        shutil.rmtree(trash)
+    except OSError as exc:
+        raise ValueError(f"Uninstalled, but cleanup incomplete at {trash}") from exc
