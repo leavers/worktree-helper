@@ -235,11 +235,42 @@ async function inspectNonGit({ page, wt, click, capture }) {
 	await capture("non-git");
 }
 
+async function inspectPermissions({ page, click, wt }) {
+	// A fresh session has no extra write access to the pool outside the checkout.
+	await page
+		.getByRole("treeitem", { name: /Example/ })
+		.first()
+		.hover();
+	await click(page.getByRole("button", { name: /new session.*Example/i }));
+	await wt("arm").waitFor();
+	assert.equal(await wt("arm").isDisabled(), true);
+	const workspace = page.getByText("Workspace Write", { exact: true });
+	const full = page.getByText("Full access", { exact: true });
+	await click(workspace);
+	await click(full);
+	await click(page.getByText(/I understand the risks/));
+	await click(page.getByRole("button", { name: "Enable Full access" }));
+	await full.waitFor();
+	await click(wt("arm"));
+	await wt("base").waitFor();
+	assert.equal(await wt("arm").isChecked(), true);
+	await click(wt("arm"));
+	await wt("base").waitFor({ state: "detached" });
+	await click(full);
+	await click(workspace);
+	await workspace.waitFor();
+	await page.locator("[data-wt=arm]:disabled").waitFor();
+	await wt("dialog").locator("progress").waitFor({ state: "detached" });
+	assert.equal(await wt("arm").isDisabled(), true);
+	await click(wt("close"));
+}
+
 async function inspectDesktop(ui, setCreateRoot) {
 	await inspectResizeAndRefresh(ui);
 	const composer = await visitOutside(ui);
 	await removeDiscard(ui);
 	await retryFirstMessage(ui, composer, setCreateRoot);
+	await inspectPermissions(ui);
 	await inspectNonGit(ui);
 }
 

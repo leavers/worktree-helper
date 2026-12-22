@@ -141,6 +141,7 @@ function useConversation(props: EntryProps) {
 	const { useLayoutEffect, useMemo, useSyncExternalStore } = React;
 	const active = props.useSession((s) => s.sessionId === sessionId && !s.removed && s.openState === "open");
 	const running = props.useSession((s) => s.running);
+	const permission = props.useProjection("permissions")?.currentValue;
 	const cwd = props.useSessions(
 		(s) => s.projectionsBySession[sessionId]?.values.workingDirectory ?? s.byId[sessionId]?.cwd,
 	);
@@ -153,7 +154,7 @@ function useConversation(props: EntryProps) {
 	useLayoutEffect(() => () => model.dispose(), [model]);
 	useLayoutEffect(() => {
 		if (active) void model.run({ action: "list" });
-	}, [active, model, cwd, running]);
+	}, [active, model, cwd, running, permission]);
 	useLayoutEffect(() => {
 		if (requested && active) {
 			selection.clear();
