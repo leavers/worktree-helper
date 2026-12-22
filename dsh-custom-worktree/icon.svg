@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs><linearGradient id="wt-fork" x1="10" y1="25" x2="25" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#455BD5"/><stop offset="1" stop-color="#309FB2"/></linearGradient></defs>
+  <g stroke="url(#wt-fork)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 13v10m0-3c0-4 14 0 14-7"/>
+    <circle cx="11" cy="10" r="3"/><circle cx="11" cy="26" r="3"/>
+    <path d="m25 6 4 4-4 4-4-4Z"/>
+  </g>
+</svg>

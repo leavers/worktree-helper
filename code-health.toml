@@ -1,0 +1,17 @@
+[common]
+excludes = [
+  ".agents/",
+  ".venv/",
+  "dist/",
+  "dsh-custom-worktree/dist/",
+  "dsh-custom-worktree/node_modules/",
+]
+
+[comment-coverage]
+# Test names describe scenarios and expected outcomes.
+excludes = ["tests/**", "dsh-custom-worktree/tests/**"]
+
+[directory-structure]
+max-code-files = 10
+# Keep each test suite together, including its isolated Web host fixtures.
+excludes = ["tests", "dsh-custom-worktree/tests", "dsh-custom-worktree/tests/**"]

@@ -22,7 +22,22 @@ jobs:
         run: uv run --locked ruff check .
       - name: Type check
         run: uv run --locked ty check
+      - name: Code health
+        run: uv run --locked code-health check
       - name: Test
         run: uv run --locked pytest -q
       - name: Build package
         run: uv build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: dsh-custom-worktree/package.json
+      - name: Build and test the Web plugin
+        working-directory: dsh-custom-worktree
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build
+          WORKTREE_HELPER="$GITHUB_WORKSPACE/.venv/bin/worktree-helper" pnpm test
+          pnpm pack --pack-destination "$RUNNER_TEMP"

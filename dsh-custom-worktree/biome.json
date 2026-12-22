@@ -1,0 +1,16 @@
+{
+	"files": {
+		"includes": ["**", "!!dist", "!!node_modules"]
+	},
+	"formatter": {
+		"lineWidth": 110
+	},
+	"linter": {
+		"rules": {
+			"recommended": true,
+			"suspicious": {
+				"noExplicitAny": "off"
+			}
+		}
+	}
+}
