@@ -11,3 +11,5 @@ build/
 .kata.toml
 .kata.local.toml
 node_modules/
+
+/.worktreeinclude
