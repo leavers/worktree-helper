@@ -1,0 +1,46 @@
+# Project configuration for code-health (`.code-health.toml`).
+
+[common]
+excludes = [
+  ".agents/",
+  ".venv/",
+  "dist/",
+  "dsh-custom-worktree/dist/",
+  "dsh-custom-worktree/node_modules/",
+]
+
+[comment-coverage]
+# Test names describe scenarios and expected outcomes.
+excludes = ["tests/**", "dsh-custom-worktree/tests/**"]
+
+[directory-structure]
+max-code-files = 10
+count-excludes = [
+  "/tests/",
+  "/dsh-custom-worktree/tests/",
+  # Flat plugin entrypoint and configuration modules live at the package root.
+  "/dsh-custom-worktree/",
+]
+singleton-excludes = [
+  # Single GitHub Actions workflow definition.
+  "/.github/workflows/",
+  # Single example protocol payload shared by docs.
+  "/docs/examples/",
+  # Single isolated host test fixture entry module.
+  "/dsh-custom-worktree/tests/fixture/",
+  "/dsh-custom-worktree/tests/scenarios/",
+]
+# Non-source files excluded from module counting.
+ignored-files = [
+  "README.md",
+  "AGENTS.md",
+  ".gitignore",
+  "pyproject.toml",
+  "package.json",
+  "uv.lock",
+  "build.zig",
+  ".code-health.toml",
+  "pnpm-lock.yaml",
+  "biome.json",
+  "tsconfig.json",
+]
