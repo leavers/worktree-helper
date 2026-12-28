@@ -43,4 +43,4 @@ package = true
 dev = { requires-python = ">=3.15, <3.16" }
 
 [tool.uv.sources]
-code-health = { git = "https://github.com/leavers/code-health.git", rev = "f24de71a7361901a81af0ec45cc1474b6e2c8dd8" }
+code-health = { git = "https://github.com/leavers/code-health.git", rev = "3ad60d4aaad577b7e8b9a5acbd9346daf63415e6" }

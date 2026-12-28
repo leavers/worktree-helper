@@ -49,7 +49,9 @@ Report problems on [GitHub Issues](https://github.com/leavers/worktree-helper/is
 
 ## Development
 
-Run `uv run --locked code-health check` or `just check::health check` from the repository root to check both the Python package and the Web plugin. Use `just check::health list` to see the available checks.
+From the repository root, check out [leavers/code-health](https://github.com/leavers/code-health) in `.code-health/rules` at the commit pinned by the [workflow’s “Install pinned code-health rules” step](.github/workflows/checks.yml). You can also make `.code-health/rules` an absolute symlink to that checkout.
+
+Run `just check::health list` to list the rules without executing them. Once you've reviewed and trust the external rules, run `just check::health check` or `uv run --locked code-health check --allow-rules` to check the Python package and Web plugin.
 
 ## License
 

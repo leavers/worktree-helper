@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: leavers/code-health
-          ref: 2b3179973c82facda729a6f57f0cc297f690ae95
+          ref: fac46a18a6b66598f016ef55db615b14a0860049
           path: .code-health/rules
           persist-credentials: false
       - uses: astral-sh/setup-uv@v5
