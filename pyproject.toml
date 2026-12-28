@@ -11,7 +11,13 @@ dependencies = []
 worktree-helper = "worktree_helper.cli:main"
 
 [dependency-groups]
-dev = ["code-health", "pytest>=8.3", "ruff", "ty"]
+dev = [
+  "code-health",
+  "pytest>=8.3",
+  "ruff",
+  "tree-sitter-language-pack==1.25.2",
+  "ty",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
@@ -33,5 +39,8 @@ python = ".venv"
 [tool.uv]
 package = true
 
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.15, <3.16" }
+
 [tool.uv.sources]
-code-health = { git = "https://github.com/leavers/code-health.git", branch = "main" }
+code-health = { git = "https://github.com/leavers/code-health.git", rev = "02e9a6a2c0439c41fd9a59555f477c9443c313fa" }
