@@ -5,12 +5,10 @@ requires-python = ">=3.15"
 [[package]]
 name = "code-health"
 version = "0.1.0"
-source = { git = "https://github.com/leavers/code-health.git?branch=main#b73a227f0900aa08d01304446e8c388f7a7d70ae" }
+source = { git = "https://github.com/leavers/code-health.git?rev=f24de71a7361901a81af0ec45cc1474b6e2c8dd8#f24de71a7361901a81af0ec45cc1474b6e2c8dd8" }
 dependencies = [
     { name = "flexexecutor" },
-    { name = "fluentmap" },
     { name = "pathspec" },
-    { name = "tree-sitter-language-pack" },
 ]
 
 [[package]]
@@ -29,15 +27,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/fa/d2/5bcc84eb6631402fbd58871dbd767f4e7fe870d7ad07e3357a9a51f37ca0/flexexecutor-0.1.1.tar.gz", hash = "sha256:ca0178212031d1441af077a481536d09a085cce5abf4f66cb5b9baad47ce9231", size = 30430, upload-time = "2026-11-23T06:10:43.14Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ea/5a/80946c0813214c6eb2357f2cb9b26f4748a789ddf814a3f94d130a19ccc7/flexexecutor-0.1.1-py3-none-any.whl", hash = "sha256:9f6f46a7cc1d1a4fda2a7ec888ec3c5951d0e9957436914c524ff9fcb26f9299", size = 34268, upload-time = "2026-11-23T06:10:42.148Z" },
-]
-
-[[package]]
-name = "fluentmap"
-version = "0.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4d/08/c1b6712348534a91c48734bde1e743596a6fe1622d573c91384fb9f1d4a2/fluentmap-0.2.0.tar.gz", hash = "sha256:afbc78f25ae043ce257cdb2c3f017190d785e3ddd16a2ce070b705fe0dcab555", size = 12954, upload-time = "2026-11-23T06:02:08.532Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/29/2d/b989fb9afaffb5926fabc70cd797bd482e07e2442b1ec03853224723ec1b/fluentmap-0.2.0-py3-none-any.whl", hash = "sha256:a786b70b4e0b04a68ae2795e606920cb3690ddd10ca264e12e6308ed4704a1e1", size = 11934, upload-time = "2026-11-23T06:02:07.546Z" },
 ]
 
 [[package]]
@@ -191,18 +180,23 @@ source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [
-    { name = "code-health" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "ty" },
+    { name = "code-health", marker = "python_full_version < '3.16'" },
+    { name = "pytest", marker = "python_full_version < '3.16'" },
+    { name = "ruff", marker = "python_full_version < '3.16'" },
+    { name = "tree-sitter-language-pack", marker = "python_full_version < '3.16'" },
+    { name = "ty", marker = "python_full_version < '3.16'" },
 ]
+
+[package.group-requires-python]
+dev = ">=3.15,<3.16"
 
 [package.metadata]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "code-health", git = "https://github.com/leavers/code-health.git?branch=main" },
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "ruff" },
-    { name = "ty" },
+    { name = "code-health", marker = "python_full_version == '3.15.*'", git = "https://github.com/leavers/code-health.git?rev=f24de71a7361901a81af0ec45cc1474b6e2c8dd8" },
+    { name = "pytest", marker = "python_full_version == '3.15.*'", specifier = ">=8.3" },
+    { name = "ruff", marker = "python_full_version == '3.15.*'" },
+    { name = "tree-sitter-language-pack", marker = "python_full_version == '3.15.*'", specifier = "==1.25.2" },
+    { name = "ty", marker = "python_full_version == '3.15.*'" },
 ]

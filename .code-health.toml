@@ -9,6 +9,16 @@ excludes = [
   "dsh-custom-worktree/node_modules/",
 ]
 
+[readability]
+
+[parameter-sanity]
+
+[duplication]
+
+[document-quality]
+
+[dependency-cycles]
+
 [comment-coverage]
 # Test names describe scenarios and expected outcomes.
 excludes = ["tests/**", "dsh-custom-worktree/tests/**"]

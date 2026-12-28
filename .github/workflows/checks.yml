@@ -13,6 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned code-health rules
+        uses: actions/checkout@v4
+        with:
+          repository: leavers/code-health
+          ref: 2b3179973c82facda729a6f57f0cc297f690ae95
+          path: .code-health/rules
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v5
       - name: Sync dependencies
         run: uv sync --locked
@@ -23,7 +30,7 @@ jobs:
       - name: Type check
         run: uv run --locked ty check
       - name: Code health
-        run: uv run --locked code-health check
+        run: uv run --locked code-health check --allow-rules
       - name: Test
         run: uv run --locked pytest -q
       - name: Build package
